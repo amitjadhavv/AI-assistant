@@ -47,3 +47,9 @@ schema_report.txt
 # Docker
 .dockerignore
 "*.pem" 
+
+# generated plots
+patient_*_ecg.png
+ecg_waveforms.png
+*.pem
+*.key

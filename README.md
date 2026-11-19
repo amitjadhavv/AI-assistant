@@ -1,14 +1,33 @@
-# HealthLake AI Assistant - HASH5 Hackathon
+# Healogue — Multi-Agent Healthcare Assistant (AWS Bedrock + HealthLake)
 
-AI-powered healthcare assistant using AWS Bedrock Agent and HealthLake to query patient health data through natural language.
+**HASH5 Healthcare Hackathon 2025 · team project** (original repo: [harshavadlamudi/HASH5_hackathon](https://github.com/harshavadlamudi/HASH5_hackathon))
 
-## 🏥 Features
+Doctors ask questions about a patient in plain English; an **AWS Bedrock agent** queries FHIR records in **AWS HealthLake** through a Lambda action group and answers with the underlying data. A multi-agent extension routes a patient's record to specialist agents (cardiologist, radiologist, endocrinologist) coordinated by an orchestrator that writes a combined report. All patient data is synthetic (Synthea).
 
-- **Complete FHIR Coverage**: Access all 10 HealthLake resource types
-- **Natural Language Queries**: Ask questions in plain English
-- **Bedrock Agent Integration**: Powered by Claude 3 Sonnet
-- **Interactive UI**: Streamlit-based chat interface
-- **Comprehensive Data**: Patients, conditions, medications, procedures, allergies, immunizations, lab reports, and more
+![Python](https://img.shields.io/badge/Python-3.12-blue) ![AWS Bedrock](https://img.shields.io/badge/AWS-Bedrock%20Agents-orange) ![HealthLake](https://img.shields.io/badge/AWS-HealthLake%20FHIR%20R4-orange) ![FastAPI](https://img.shields.io/badge/FastAPI-backend-green) ![React](https://img.shields.io/badge/React-frontend-blue) ![CDK](https://img.shields.io/badge/IaC-AWS%20CDK-yellow)
+
+## Architecture
+
+```mermaid
+flowchart TD
+    U[Doctor: natural-language question] --> UI[React or Streamlit UI]
+    UI --> API[FastAPI backend<br/>Lambda + API Gateway]
+    API --> O[Orchestrator agent<br/>Bedrock]
+    O --> C[Cardiologist agent]
+    O --> R[Radiologist agent]
+    O --> E[Endocrinologist agent]
+    C & R & E --> D[Data-retrieval agent<br/>OpenAPI action group]
+    D --> L[Lambda] --> H[(AWS HealthLake<br/>FHIR R4, 10 resource types)]
+    API --> DB[(DynamoDB Q&A history<br/>S3 reports)]
+```
+
+- **Natural-language FHIR access**: an OpenAPI schema (`agent_schema.json`) exposes 10 HealthLake resource types (Patient, Condition, Observation, MedicationRequest, Encounter, Procedure, AllergyIntolerance, Immunization, DiagnosticReport, CarePlan) to the Bedrock agent via `lambda_function.py`.
+- **Multi-agent analysis**: specialist agents with their own instructions (`*_agent_instructions.txt`, `deploy_*_agent.py`) and an orchestrator that aggregates their findings. Design: [docs/MULTI_AGENTIC_SYSTEM_DESIGN.md](docs/MULTI_AGENTIC_SYSTEM_DESIGN.md).
+- **Clinical data tooling**: scripts to add ECG waveforms, cardiac MRI and diagnostic reports to the datastore and to plot them.
+- **Two front ends**: a Streamlit chat app (`app.py`) and a React + FastAPI version (`frontend/`, `backend/`) with Docker Compose.
+- **Infrastructure as code**: AWS CDK stacks (`infrastructure/`) for S3 + CloudFront, Lambda + API Gateway, DynamoDB and S3.
+
+More documentation is in [`docs/`](docs/), starting with [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/SYSTEM_DIAGRAMS.md](docs/SYSTEM_DIAGRAMS.md).
 
 ## 📋 Prerequisites
 
@@ -26,8 +45,8 @@ AI-powered healthcare assistant using AWS Bedrock Agent and HealthLake to query 
 ### Step 1: Clone the Repository
 
 ```bash
-git clone https://github.com/harshavadlamudi/HASH5_hackathon.git
-cd HASH5_hackathon
+git clone https://github.com/amitjadhavv/AI-assistant.git
+cd AI-assistant
 ```
 
 ### Step 2: Create Python Virtual Environment
@@ -185,7 +204,7 @@ The agent can query these 10 FHIR resource types:
 ## 🗂️ Project Structure
 
 ```
-HASH5_hackathon/
+AI-assistant/
 ├── app.py                          # Streamlit UI
 ├── bedrock_client.py               # Bedrock API client
 ├── bedrock_agent.py                # Agent management
@@ -256,18 +275,10 @@ python process_and_import.py
 
 ## 📖 Documentation
 
-- `HEALTHLAKE_SCHEMA_SUMMARY.md` - Complete FHIR schema reference
-- `agent_capabilities.md` - Agent capabilities overview
-- `AGENT_EXPANSION_COMPLETE.md` - Expansion details
-- `data_summary.md` - Data import summary
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Test thoroughly
-5. Submit a pull request
+- [`HEALTHLAKE_SCHEMA_SUMMARY.md`](docs/HEALTHLAKE_SCHEMA_SUMMARY.md) - Complete FHIR schema reference
+- [`agent_capabilities.md`](docs/agent_capabilities.md) - Agent capabilities overview
+- [`AGENT_EXPANSION_COMPLETE.md`](docs/AGENT_EXPANSION_COMPLETE.md) - Expansion details
+- [`data_summary.md`](docs/data_summary.md) - Data import summary
 
 ## 📝 License
 
@@ -276,14 +287,6 @@ This project is for the HASH5 Hackathon.
 ## 👥 Team
 
 HASH5 - Healthcare Hackathon 2025
-
-## 🆘 Support
-
-For issues or questions:
-1. Check the troubleshooting section
-2. Review AWS CloudWatch logs
-3. Check HealthLake datastore status
-4. Verify IAM permissions
 
 ## 🚀 AWS Deployment (NEW!)
 
@@ -306,9 +309,9 @@ deploy.bat  # Windows
 - ✅ S3 (Reports storage)
 
 **Documentation:**
-- `AWS_DEPLOYMENT_COMPLETE.md` - Full deployment guide
-- `DEPLOYMENT_CHECKLIST.md` - Step-by-step checklist
-- `DEPLOYMENT_SUMMARY.md` - Quick summary
+- [`AWS_DEPLOYMENT_COMPLETE.md`](docs/AWS_DEPLOYMENT_COMPLETE.md) - Full deployment guide
+- [`DEPLOYMENT_CHECKLIST.md`](docs/DEPLOYMENT_CHECKLIST.md) - Step-by-step checklist
+- [`DEPLOYMENT_SUMMARY.md`](docs/DEPLOYMENT_SUMMARY.md) - Quick summary
 - `infrastructure/README.md` - CDK infrastructure docs
 
 ### Docker Deployment (Local)
@@ -321,18 +324,5 @@ docker-compose up --build
 - Frontend: http://localhost:3000
 - Backend: http://localhost:8000
 
-See `DEPLOYMENT.md` for details.
+See [`DEPLOYMENT.md`](docs/DEPLOYMENT.md) for details.
 
-## 🎯 Next Steps
-
-1. ✅ Basic setup complete
-2. ✅ Agent deployed
-3. ✅ All resources accessible
-4. ✅ React + FastAPI migration complete
-5. ✅ Docker deployment ready
-6. ✅ AWS CDK infrastructure ready
-7. 🔄 Deploy to AWS (follow AWS_DEPLOYMENT_COMPLETE.md)
-
----
-
-**Built with AWS Bedrock, HealthLake, Lambda, React, and FastAPI**
